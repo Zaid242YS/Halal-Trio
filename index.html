@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Halal Wealth Trio - Shariah Compliant Tools</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0fdf4; /* Light green tint */
+        }
+        
+        /* Custom Range Slider Styling */
+        input[type=range] {
+            -webkit-appearance: none; 
+            background: transparent; 
+        }
+        
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #15803d; /* Green-700 */
+            cursor: pointer;
+            margin-top: -8px; 
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #bbf7d0;
+            border-radius: 2px;
+        }
+
+        .tab-active {
+            color: #15803d;
+            border-bottom: 2px solid #15803d;
+            background-color: #dcfce7;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 250px;
+            width: 100%;
+        }
+        
+        /* Toggle Switch */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #15803d;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #15803d;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- App Container -->
+    <div class="max-w-md mx-auto bg-white min-h-screen shadow-2xl overflow-hidden md:max-w-2xl md:min-h-0 md:my-10 md:rounded-3xl">
+        
+        <!-- Header -->
+        <header class="bg-green-700 text-white p-6 pb-12">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight">Halal Wealth</h1>
+                    <p class="text-green-100 text-sm">Shariah-Compliant Planner</p>
+                </div>
+                <div class="h-10 w-10 bg-green-600 rounded-full flex items-center justify-center">
+                    <i class="fas fa-mosque text-lg"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <div class="flex justify-around bg-white border-b px-2 -mt-6 rounded-t-3xl relative z-10 mx-4 shadow-sm">
+            <button onclick="switchTab('mortgage')" id="tab-mortgage" class="tab-active flex-1 py-4 text-sm font-semibold text-center transition-colors duration-200 rounded-t-lg">
+                <i class="fas fa-home mb-1 block text-lg"></i> Murabaha
+            </button>
+            <button onclick="switchTab('investment')" id="tab-investment" class="flex-1 py-4 text-gray-500 text-sm font-semibold text-center transition-colors duration-200 hover:text-green-600 rounded-t-lg">
+                <i class="fas fa-chart-line mb-1 block text-lg"></i> Growth
+            </button>
+            <button onclick="switchTab('retirement')" id="tab-retirement" class="flex-1 py-4 text-gray-500 text-sm font-semibold text-center transition-colors duration-200 hover:text-green-600 rounded-t-lg">
+                <i class="fas fa-hand-holding-heart mb-1 block text-lg"></i> Zakat & Retire
+            </button>
+        </div>
+
+        <!-- Content Area -->
+        <div class="p-6">
+
+            <!-- 1. Murabaha (Mortgage) Calculator -->
+            <div id="view-mortgage" class="space-y-6 animate-fade-in">
+                <div class="bg-green-50 p-4 rounded-xl border border-green-100 mb-4">
+                    <div class="flex justify-between items-end mb-1">
+                        <span class="text-gray-500 text-sm">Est. Monthly Installment</span>
+                        <span class="text-3xl font-bold text-gray-900" id="m-result-payment">$0</span>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Home Price -->
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <label class="text-sm font-medium text-gray-700">Property Price</label>
+                            <span class="text-sm font-bold text-green-700" id="val-home-price">$300,000</span>
+                        </div>
+                        <input type="range" min="50000" max="2000000" step="5000" value="300000" class="w-full" id="in-home-price" oninput="calcMortgage()">
+                    </div>
+
+                    <!-- Down Payment -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Down Payment ($)</label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-2.5 text-gray-400">$</span>
+                                <input type="number" id="in-down-payment" value="60000" class="w-full pl-7 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all" oninput="calcMortgage()">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Profit Rate (%)</label>
+                            <div class="relative">
+                                <input type="number" id="in-rate" value="5.5" step="0.1" class="w-full pl-3 pr-8 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all" oninput="calcMortgage()">
+                                <span class="absolute right-3 top-2.5 text-gray-400">%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Financing Term -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Financing Tenure</label>
+                        <div class="flex bg-gray-100 p-1 rounded-lg">
+                            <button class="flex-1 py-1.5 text-sm font-medium rounded-md bg-white shadow-sm text-gray-900 transition-all term-btn" onclick="setTerm(15, this)">15 Years</button>
+                            <button class="flex-1 py-1.5 text-sm font-medium rounded-md text-gray-500 hover:bg-gray-200 transition-all term-btn bg-transparent shadow-none" onclick="setTerm(30, this)">30 Years</button>
+                        </div>
+                        <input type="hidden" id="in-term" value="30">
+                    </div>
+                </div>
+
+                <!-- Breakdown -->
+                <div class="pt-4 border-t border-gray-200 mt-6">
+                    <h3 class="text-sm font-semibold text-gray-900 mb-3">Cost Breakdown</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between text-gray-600">
+                            <span>Financing + Profit Portion</span>
+                            <span class="font-medium text-gray-900" id="m-breakdown-pi">$0</span>
+                        </div>
+                        <div class="flex justify-between text-gray-600">
+                            <span>Takaful/Insurance (Est.)</span>
+                            <span class="font-medium text-gray-900" id="m-breakdown-ins">$0</span>
+                        </div>
+                        <div class="flex justify-between text-gray-600">
+                            <span>Total Financing Cost</span>
+                            <span class="font-medium text-gray-900" id="m-total-cost">$0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Halal Investment Growth -->
+            <div id="view-investment" class="hidden space-y-6">
+                <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100 mb-4 text-center">
+                    <span class="text-gray-500 text-xs uppercase tracking-wide font-semibold">Future Wealth Value</span>
+                    <div class="text-3xl font-bold text-emerald-700 mt-1" id="i-result-total">$0</div>
+                    <div class="text-xs text-emerald-600 mt-1">Total Profits Generated: <span id="i-result-interest" class="font-bold"></span></div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="growthChart"></canvas>
+                </div>
+
+                <div class="space-y-4 mt-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Starting Capital</label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-2.5 text-gray-400">$</span>
+                                <input type="number" id="in-start-amount" value="5000" class="w-full pl-7 py-2 border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 outline-none" oninput="calcInvestment()">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Monthly Top-up</label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-2.5 text-gray-400">$</span>
+                                <input type="number" id="in-monthly-contrib" value="500" class="w-full pl-7 py-2 border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 outline-none" oninput="calcInvestment()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <label class="text-sm font-medium text-gray-700">Projected Annual Profit</label>
+                            <span class="text-sm font-bold text-emerald-600" id="val-return">8%</span>
+                        </div>
+                        <input type="range" min="1" max="15" step="0.5" value="7" class="w-full accent-emerald-600" id="in-return" oninput="calcInvestment()">
+                        <p class="text-xs text-gray-400 mt-1">Based on historic Halal Equity/Sukuk performance. Not guaranteed.</p>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <label class="text-sm font-medium text-gray-700">Duration</label>
+                            <span class="text-sm font-bold text-emerald-600" id="val-years">10 Years</span>
+                        </div>
+                        <input type="range" min="1" max="50" step="1" value="10" class="w-full accent-emerald-600" id="in-years" oninput="calcInvestment()">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Retirement & Zakat Planner -->
+            <div id="view-retirement" class="hidden space-y-6">
+                
+                <!-- Status Card -->
+                <div id="r-status-card" class="bg-gray-50 p-5 rounded-xl border-l-4 border-gray-400 mb-6 transition-colors duration-300">
+                    <h3 class="text-lg font-bold text-gray-800" id="r-status-title">Enter details</h3>
+                    <p class="text-sm text-gray-600 mt-1" id="r-status-desc">Calculate your Shariah-compliant retirement.</p>
+                </div>
+
+                <div class="space-y-5">
+                    
+                     <!-- Zakat Toggle -->
+                     <div class="flex items-center justify-between bg-green-50 p-3 rounded-lg border border-green-100">
+                        <div>
+                            <span class="block text-sm font-bold text-green-900">Deduct Zakat (2.5%)?</span>
+                            <span class="text-xs text-green-700">Calculates annual wealth tax impact</span>
+                        </div>
+                        <div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in">
+                            <input type="checkbox" name="toggle" id="in-zakat-toggle" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer border-gray-300 transition-all duration-300" onchange="calcRetirement()"/>
+                            <label for="toggle" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer transition-colors duration-300"></label>
+                        </div>
+                    </div>
+
+                    <!-- Ages -->
+                    <div class="flex items-center gap-4">
+                        <div class="flex-1">
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Current Age</label>
+                            <input type="number" id="in-curr-age" value="30" class="w-full py-2 px-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 outline-none" oninput="calcRetirement()">
+                        </div>
+                        <div class="text-gray-400 pt-6"><i class="fas fa-arrow-right"></i></div>
+                        <div class="flex-1">
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Retire Age</label>
+                            <input type="number" id="in-retire-age" value="60" class="w-full py-2 px-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 outline-none" oninput="calcRetirement()">
+                        </div>
+                    </div>
+
+                    <!-- Money -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Current Halal Savings</label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-2.5 text-gray-400">$</span>
+                            <input type="number" id="in-curr-savings" value="20000" class="w-full pl-7 py-2 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 outline-none" oninput="calcRetirement()">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Monthly Contribution</label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-2.5 text-gray-400">$</span>
+                            <input type="number" id="in-month-savings" value="800" class="w-full pl-7 py-2 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 outline-none" oninput="calcRetirement()">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Desired Monthly Income</label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-2.5 text-gray-400">$</span>
+                            <input type="number" id="in-desired-income" value="3000" class="w-full pl-7 py-2 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 outline-none" oninput="calcRetirement()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Retirement Stats -->
+                <div class="grid grid-cols-2 gap-4 pt-4 border-t border-gray-200">
+                    <div>
+                        <span class="block text-xs text-gray-500">Projected Nest Egg</span>
+                        <span class="block text-lg font-bold text-gray-800" id="r-result-nestegg">$0</span>
+                    </div>
+                    <div>
+                        <span class="block text-xs text-gray-500">Savings Last Until</span>
+                        <span class="block text-lg font-bold text-gray-800" id="r-result-age">Age --</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="bg-gray-50 p-4 text-center text-xs text-gray-400 border-t">
+            Calculations for estimation only. Consult a qualified Islamic financial planner.
+        </div>
+    </div>
+
+    <script>
+        // --- Navigation Logic ---
+        function switchTab(tabId) {
+            // Hide all views
+            document.getElementById('view-mortgage').classList.add('hidden');
+            document.getElementById('view-investment').classList.add('hidden');
+            document.getElementById('view-retirement').classList.add('hidden');
+            
+            // Remove active classes from tabs
+            const tabs = ['tab-mortgage', 'tab-investment', 'tab-retirement'];
+            tabs.forEach(t => {
+                const el = document.getElementById(t);
+                el.classList.remove('tab-active', 'text-green-700');
+                el.classList.add('text-gray-500');
+            });
+
+            // Show selected view
+            document.getElementById('view-' + tabId).classList.remove('hidden');
+            
+            // Add active class to selected tab
+            const activeTab = document.getElementById('tab-' + tabId);
+            activeTab.classList.add('tab-active', 'text-green-700');
+            activeTab.classList.remove('text-gray-500');
+
+            if(tabId === 'investment') {
+                calcInvestment();
+            }
+        }
+
+        // --- Formatting Utility ---
+        const fmtMoney = (num) => {
+            return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(num);
+        };
+
+        // --- 1. Murabaha (Mortgage) Logic ---
+        // Note: Murabaha is often calculated similarly to fixed mortgages for installments, 
+        // but the contract is "Sales Price = Cost + Profit". 
+        function setTerm(years, btn) {
+            document.getElementById('in-term').value = years;
+            const btns = document.querySelectorAll('.term-btn');
+            btns.forEach(b => {
+                b.classList.remove('bg-white', 'shadow-sm', 'text-gray-900');
+                b.classList.add('text-gray-500', 'bg-transparent', 'shadow-none'); 
+            });
+            btn.classList.remove('text-gray-500', 'bg-transparent', 'shadow-none');
+            btn.classList.add('bg-white', 'shadow-sm', 'text-gray-900');
+            
+            calcMortgage();
+        }
+
+        function calcMortgage() {
+            const price = parseFloat(document.getElementById('in-home-price').value);
+            const down = parseFloat(document.getElementById('in-down-payment').value);
+            const rate = parseFloat(document.getElementById('in-rate').value);
+            const years = parseInt(document.getElementById('in-term').value);
+
+            // Update Labels
+            document.getElementById('val-home-price').innerText = fmtMoney(price);
+
+            // Calculations
+            const financingAmount = price - down;
+            const monthlyRate = rate / 100 / 12;
+            const payments = years * 12;
+
+            let monthlyPayment = 0;
+            if (rate > 0) {
+                // Standard formula used for estimation of monthly commitment
+                monthlyPayment = financingAmount * monthlyRate * (Math.pow(1 + monthlyRate, payments)) / (Math.pow(1 + monthlyRate, payments) - 1);
+            } else {
+                monthlyPayment = financingAmount / payments;
+            }
+
+            const insurance = (price * 0.005) / 12; // Takaful estimation
+            const totalMonthly = monthlyPayment + insurance;
+            const totalCost = (monthlyPayment * payments) + down;
+
+            // Update UI
+            document.getElementById('m-result-payment').innerText = fmtMoney(totalMonthly);
+            document.getElementById('m-breakdown-pi').innerText = fmtMoney(monthlyPayment);
+            document.getElementById('m-breakdown-ins').innerText = fmtMoney(insurance);
+            document.getElementById('m-total-cost').innerText = fmtMoney(totalCost);
+        }
+
+        // --- 2. Investment Logic ---
+        let growthChartInstance = null;
+
+        function calcInvestment() {
+            const start = parseFloat(document.getElementById('in-start-amount').value);
+            const monthly = parseFloat(document.getElementById('in-monthly-contrib').value);
+            const rate = parseFloat(document.getElementById('in-return').value);
+            const years = parseInt(document.getElementById('in-years').value);
+
+            document.getElementById('val-return').innerText = rate + '%';
+            document.getElementById('val-years').innerText = years + ' Years';
+
+            let labels = [];
+            let dataPrincipal = [];
+            let dataProfit = [];
+            
+            let currentTotal = start;
+            let totalContributed = start;
+            let monthlyRate = rate / 100 / 12;
+
+            for (let y = 1; y <= years; y++) {
+                labels.push('Yr ' + y);
+                
+                for(let m=0; m<12; m++){
+                    currentTotal = (currentTotal + monthly) * (1 + monthlyRate);
+                    totalContributed += monthly;
+                }
+                
+                dataPrincipal.push(totalContributed);
+                dataProfit.push(currentTotal - totalContributed);
+            }
+
+            document.getElementById('i-result-total').innerText = fmtMoney(currentTotal);
+            document.getElementById('i-result-interest').innerText = fmtMoney(currentTotal - totalContributed);
+
+            renderChart(labels, dataPrincipal, dataProfit);
+        }
+
+        function renderChart(labels, principal, profit) {
+            const ctx = document.getElementById('growthChart').getContext('2d');
+            
+            if (growthChartInstance) {
+                growthChartInstance.destroy();
+            }
+
+            growthChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Your Capital',
+                            data: principal,
+                            backgroundColor: '#bbf7d0', // green-200
+                            borderRadius: 2,
+                            stack: 'Stack 0',
+                        },
+                        {
+                            label: 'Total Profit',
+                            data: profit,
+                            backgroundColor: '#15803d', // green-700
+                            borderRadius: 2,
+                            stack: 'Stack 0',
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { 
+                            grid: { display: false },
+                            ticks: { maxTicksLimit: 6, font: {size: 10} }
+                        },
+                        y: { 
+                            display: false
+                        }
+                    },
+                    plugins: {
+                        legend: { display: true, position: 'bottom', labels: { boxWidth: 10, usePointStyle: true } },
+                        tooltip: { mode: 'index', intersect: false }
+                    }
+                }
+            });
+        }
+
+        // --- 3. Retirement & Zakat Logic ---
+        function calcRetirement() {
+            const currAge = parseInt(document.getElementById('in-curr-age').value);
+            const retireAge = parseInt(document.getElementById('in-retire-age').value);
+            const currSavings = parseFloat(document.getElementById('in-curr-savings').value);
+            const monthSavings = parseFloat(document.getElementById('in-month-savings').value);
+            const desiredIncome = parseFloat(document.getElementById('in-desired-income').value);
+            const applyZakat = document.getElementById('in-zakat-toggle').checked;
+            
+            const investmentRate = 0.06; // Conservative Halal portfolio 6%
+            const inflationRate = 0.025;
+            const zakatRate = 0.025;
+
+            if (retireAge <= currAge) {
+                // prevent error
+                return;
+            }
+
+            const yearsToGrow = retireAge - currAge;
+            let nestEgg = currSavings;
+            
+            // Accumulation Phase with Zakat
+            for (let y = 0; y < yearsToGrow; y++) {
+                // Add monthly savings and grow
+                for (let m = 0; m < 12; m++) {
+                    nestEgg = (nestEgg + monthSavings) * (1 + investmentRate/12);
+                }
+                
+                // Deduct Zakat at year end on TOTAL wealth
+                if (applyZakat) {
+                    nestEgg = nestEgg * (1 - zakatRate);
+                }
+            }
+
+            // Retirement Phase
+            // We need to estimate how long money lasts.
+            // If Zakat is applied, it continues to be deducted in retirement too!
+            
+            const futureDesiredIncome = desiredIncome * Math.pow(1 + inflationRate, yearsToGrow);
+            const safeWithdrawal = (nestEgg * 0.04) / 12; // Simple 4% rule check
+
+            document.getElementById('r-result-nestegg').innerText = fmtMoney(nestEgg);
+
+            // Depletion simulation
+            let balance = nestEgg;
+            let age = retireAge;
+            let months = 0;
+            
+            // Limit loop to prevent freeze
+            while (balance > 0 && age < 110) {
+                // Monthly flow
+                balance = balance - futureDesiredIncome; // Withdraw
+                balance = balance * (1 + (investmentRate - inflationRate)/12); // Grow (Real terms approx)
+                
+                months++;
+                if (months % 12 === 0) {
+                    age++;
+                    // Zakat applied annually in retirement too
+                    if (applyZakat && balance > 0) { // Assuming balance > Nisab
+                        balance = balance * (1 - zakatRate);
+                    }
+                }
+            }
+
+            const resultAge = document.getElementById('r-result-age');
+            const statusCard = document.getElementById('r-status-card');
+            const statusTitle = document.getElementById('r-status-title');
+            const statusDesc = document.getElementById('r-status-desc');
+
+            if (age >= 100) {
+                resultAge.innerText = "100+ (Sustainable)";
+                statusCard.className = "p-5 rounded-xl border-l-4 mb-6 transition-colors duration-300 bg-green-50 border-green-500";
+                statusTitle.innerText = "Mashallah! On Track";
+                statusDesc.innerText = `Your nest egg covers your ${fmtMoney(futureDesiredIncome)} monthly needs.`;
+            } else {
+                resultAge.innerText = "Age " + age;
+                statusCard.className = "p-5 rounded-xl border-l-4 mb-6 transition-colors duration-300 bg-orange-50 border-orange-500";
+                statusTitle.innerText = "Gap Detected";
+                statusDesc.innerText = `Savings may deplete by Age ${age}. Consider saving more or adjusting goals.`;
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            calcMortgage();
+        });
+
+    </script>
+</body>
+</html>
